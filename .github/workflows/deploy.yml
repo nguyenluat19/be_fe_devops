@@ -2,16 +2,14 @@ name: Build and Deploy Docker Images
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
+      - name: Checkout code
         uses: actions/checkout@v3
 
       - name: Set up Docker Buildx
@@ -24,17 +22,15 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push backend image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./be
-          file: ./be/Dockerfile
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/be_app:latest
+        run: |
+          cd be
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/be_app:latest .
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/be_app:latest
 
       - name: Build and push frontend image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./fe
-          file: ./fe/Dockerfile
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/fe_app:latest
+        run: |
+          cd fe
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/fe_app:latest .
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/fe_app:latest
