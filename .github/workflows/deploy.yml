@@ -3,7 +3,7 @@ name: CI/CD Deploy React + Node
 on:
   push:
     branches:
-      - main # Tự động chạy khi bạn push lên nhánh main
+      - main
 
 jobs:
   build-and-deploy:
@@ -28,7 +28,7 @@ jobs:
           context: ./be
           file: ./be/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/myapp-backend:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/be_fe_devops-backend:latest
 
       - name: 🔨 Build and push Frontend image
         uses: docker/build-push-action@v6
@@ -36,4 +36,4 @@ jobs:
           context: ./fe
           file: ./fe/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/myapp-frontend:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/be_fe_devops-frontend:latest
